@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubFly - Clash Subscription Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SubFly ✈️</h1>
+            <p class="subtitle">Extract, merge, and customize your Clash subscriptions with ease.</p>
+        </header>
+
+        <main>
+            <!-- Profiles Section -->
+            <section class="card" id="profiles-section">
+                <div class="flex-between" style="margin-bottom: 0;">
+                    <h2 style="margin-bottom: 0;">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                        Profiles & Subscription Node
+                    </h2>
+                    <div style="display:flex; gap: 0.5rem">
+                        <select id="profile-select" style="width:200px">
+                            <option value="">-- Load Profile --</option>
+                        </select>
+                        <button id="load-profile-btn" class="secondary">Load</button>
+                    </div>
+                </div>
+                <p class="subtitle" style="margin: 0.5rem 0 1rem;">Save your current state to the server to enable automatic background fetching for your client.</p>
+                <div style="display:flex; gap: 0.5rem; margin-top: 1rem">
+                    <input type="text" id="profile-name" placeholder="Enter Profile Name to Save">
+                    <button id="save-profile-btn">Save to Server</button>
+                </div>
+                <div id="sub-link-container" style="display: none; margin-top: 1rem; padding: 1rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 0.5rem;">
+                    <p style="margin-bottom: 0.5rem; color: #34d399; font-weight: 600;">Your Auto-Updating Subscription URL:</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="sub-url-output" readonly style="flex: 1; background: rgba(0,0,0,0.3); color: #fff;">
+                        <button id="copy-sub-url" class="secondary" style="border-color: #34d399; color: #34d399;">Copy</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rules Section -->
+            <section class="card" id="rules-section" style="display: none;">
+                <div class="flex-between">
+                    <h2>
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        Custom Rules
+                    </h2>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button id="toggle-rules-view-btn" class="secondary" style="padding: 0.4rem 1rem; font-size: 0.875rem;">Edit as Text</button>
+                        <button id="add-rule-btn" class="secondary" style="padding: 0.4rem 1rem; font-size: 0.875rem;">+ Add Rule</button>
+                    </div>
+                </div>
+                <p class="subtitle" style="margin-bottom: 1rem;">Add your custom routing rules here. These will be placed BEFORE the default rules.</p>
+                
+                <div class="rules-header" style="display: grid; grid-template-columns: 2fr 3fr 2fr auto; gap: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.875rem; font-weight: 600;">
+                    <div>TYPE</div>
+                    <div>ARGUMENT</div>
+                    <div>POLICY</div>
+                    <div style="width: 32px;"></div>
+                </div>
+                <div id="rules-container"></div>
+                
+                <div id="rules-textarea-container" style="display: none; margin-top: 0.5rem;">
+                    <textarea id="rules-textarea-bulk" rows="10" placeholder="DOMAIN-SUFFIX,google.com,PROXY" style="font-family: 'Fira Code', monospace;"></textarea>
+                </div>
+                
+                <div class="mt-4" style="text-align: right;">
+                    <button id="generate-btn">
+                        <span class="loader"></span>
+                        <span class="btn-text">Generate YAML</span>
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-left: 0.5rem;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Input Section -->
+            <section class="card" id="input-section">
+                <h2>
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                    Subscription URLs
+                </h2>
+                <div id="url-list">
+                    <div class="input-group">
+                        <input type="url" placeholder="https://example.com/subscribe" class="sub-url">
+                        <button class="danger icon-btn remove-url" title="Remove" style="display: none;">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex-between">
+                    <button id="add-url-btn" class="secondary">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Add URL
+                    </button>
+                    <button id="fetch-btn">
+                        <span class="loader"></span>
+                        <span class="btn-text">Fetch & Parse</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Proxies Section -->
+            <section class="card" id="proxies-section" style="display: none;">
+                <div class="flex-between">
+                    <h2>
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                        Extracted Proxies
+                    </h2>
+                    <div class="view-controls">
+                        <button id="view-card-btn" class="active" title="Card View">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                        </button>
+                        <button id="view-list-btn" class="secondary" title="List View">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="proxies-container" class="view-card">
+                    <!-- Proxies will be grouped and injected here -->
+                </div>
+            </section>
+
+            <!-- Proxy Groups Section -->
+            <section class="card" id="groups-section" style="display: none;">
+                <div class="flex-between">
+                    <h2>
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        Proxy Groups
+                    </h2>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button id="sort-groups-btn" class="secondary" title="Sort Groups">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                            Sort Order
+                        </button>
+                        <button id="add-group-btn" class="secondary">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            Add Group
+                        </button>
+                    </div>
+                </div>
+                <div class="group-list" id="groups-container">
+                    <!-- Groups will be injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Generated Configuration</h2>
+                <button class="icon-btn secondary" id="close-modal" style="border: none;">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:0.5rem;">
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">You can directly edit the YAML here before copying or downloading.</p>
+                <textarea id="result-yaml" spellcheck="false" style="width: 100%; height: 50vh; background-color: #0f172a; color: #e2e8f0; font-family: 'Fira Code', 'Courier New', Courier, monospace; font-size: 0.875rem; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--border-color);"></textarea>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 0.5rem;">
+                    <button id="reset-config" class="danger secondary">Reset to Default</button>
+                    <button id="save-yaml-btn" class="primary" style="background-color: var(--success-color);">Save for this Profile</button>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button id="copy-config" class="secondary">Copy to Clipboard</button>
+                    <button id="download-config">Download YAML</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Sort Groups Modal -->
+    <div class="modal" id="sort-modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Sort Proxy Groups</h2>
+                <button class="icon-btn secondary close-modal-btn" style="border: none;">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="subtitle" style="margin-bottom: 1rem;">Drag items or use arrows to reorder.</p>
+                <div id="sort-list" class="sortable-list">
+                    <!-- Sortable items will be injected here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary close-modal-btn">Cancel</button>
+                <button id="apply-sort-btn">Apply Order</button>
+            </div>
+        </div>
+    </div>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        window.BASE_URL = "{{ url_for('index') }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
